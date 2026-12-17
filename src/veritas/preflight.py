@@ -236,12 +236,21 @@ def run_preflight(
     rapl_ok, rapl_errors = rapl.is_readable()
     top_level_count = sum(1 for d in rapl.domains if not d.is_subdomain)
 
-    elan_path = shutil.which("elan")
-    lean_path = shutil.which("lean")
-    lake_path = shutil.which("lake")
+    def _find_tool(name: str) -> str | None:
+        found = shutil.which(name)
+        if found:
+            return found
+        elan_bin = Path.home() / ".elan" / "bin" / name
+        if elan_bin.exists() and os.access(elan_bin, os.X_OK):
+            return str(elan_bin)
+        return None
+
+    elan_path = _find_tool("elan")
+    lean_path = _find_tool("lean")
+    lake_path = _find_tool("lake")
     lean_avail = lean_available_override if lean_available_override is not None else (lean_path is not None)
-    lean_ver = _run_cmd_line(["lean", "--version"]) if lean_avail and lean_path else None
-    lake_ver = _run_cmd_line(["lake", "--version"]) if lake_path else None
+    lean_ver = _run_cmd_line([lean_path, "--version"]) if lean_avail and lean_path else None
+    lake_ver = _run_cmd_line([lake_path, "--version"]) if lake_path else None
 
     smoke_passed: bool | None = None
     if lean_avail and lean_available_override is None:

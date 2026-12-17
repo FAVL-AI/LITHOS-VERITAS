@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import time
 from typing import Callable
@@ -104,12 +106,24 @@ def audit_axioms(
 RunnerFn = Callable[[list[str], str, Path, int], subprocess.CompletedProcess[str]]
 
 
+def _resolve_lean_bin() -> str:
+    found = shutil.which("lean")
+    if found:
+        return found
+    elan_lean = Path.home() / ".elan" / "bin" / "lean"
+    if elan_lean.exists() and os.access(elan_lean, os.X_OK):
+        return str(elan_lean)
+    return "lean"
+
+
 def _default_lean_runner(
     cmd: list[str],
     source_text: str,
     cwd: Path,
     timeout_s: int,
 ) -> subprocess.CompletedProcess[str]:
+    if cmd and cmd[0] == "lean":
+        cmd = [_resolve_lean_bin(), *cmd[1:]]
     return subprocess.run(
         cmd,
         input=source_text,
