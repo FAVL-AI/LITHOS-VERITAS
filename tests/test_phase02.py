@@ -3,12 +3,14 @@
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import pytest
 
 from veritas.lean_qualify import qualify_lean
-from veritas.rapl_collector import collect_rapl_stream, qualify_rapl
+from veritas.rapl_collector import collect_rapl_stream, qualify_rapl, read_rapl_once
+from veritas.smoke import _summarize_metric
 from veritas.storage_audit import run_storage_audit
-from veritas.telemetry import RaplDomain, discover_rapl_domains
+from veritas.telemetry import RaplDomain, SubprocessRaplReader, discover_rapl_domains
 
 
 def test_rapl_domain_label_excludes_psys_and_subdomains(tmp_path: Path) -> None:
@@ -75,4 +77,43 @@ def test_qualify_lean_reports_blocked_when_absent(monkeypatch: pytest.MonkeyPatc
     assert rep.qualification_status == "BLOCKED"
     assert rep.positive_smoke_test == "NOT_TESTED"
     assert rep.pinned_toolchain == "leanprover/lean4:v4.12.0"
+
+
+def test_subprocess_rapl_reader_parses_and_handles_rollover(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    dom = RaplDomain("intel-rapl:0:package-0", tmp_path / "e", max_energy_range_uj=1000, domain_label="package-0")
+    reader = SubprocessRaplReader(helper_cmd=["sudo", "-n", "/usr/local/bin/veritas-rapl-read"], domains=[dom])
+
+    readings = iter([
+        {"monotonic_ns": 0, "readings_uj": {"intel-rapl:0:package-0": 800}},
+        {"monotonic_ns": 1, "readings_uj": {"intel-rapl:0:package-0": 900}},
+        {"monotonic_ns": 2, "readings_uj": {"intel-rapl:0:package-0": 150}},
+    ])
+
+    def fake_run(*args, **kwargs):
+        return subprocess.CompletedProcess(args=[], returncode=0, stdout=json.dumps(next(readings)), stderr="")
+
+    monkeypatch.setattr("veritas.telemetry.subprocess.run", fake_run)
+    ok, errs = reader.is_readable()
+    assert ok is True
+    assert errs == []
+    # First sample primes baseline (delta 0), second wraps 900 -> 150 across 1000 (delta 250)
+    assert reader.sample_delta_uj() == {"intel-rapl:0:package-0": 0}
+    assert reader.sample_delta_uj() == {"intel-rapl:0:package-0": 250}
+    assert reader.rollover_count == 1
+
+
+def test_read_rapl_once_and_smoke_summary(tmp_path: Path) -> None:
+    pkg = tmp_path / "intel-rapl:0"
+    pkg.mkdir()
+    (pkg / "energy_uj").write_text("4242\n", encoding="utf-8")
+    (pkg / "name").write_text("package-0\n", encoding="utf-8")
+    snap = read_rapl_once(tmp_path)
+    assert snap["readings_uj"] == {"intel-rapl:0:package-0": 4242}
+    assert snap["errors"] == {}
+
+    stats = _summarize_metric([10.0, 20.0, 30.0])
+    assert stats is not None
+    assert stats["mean"] == 20.0
+    assert stats["min"] == 10.0
+    assert stats["max"] == 30.0
 

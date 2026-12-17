@@ -16,7 +16,7 @@ import sys
 from typing import Any
 import yaml
 
-from veritas.telemetry import EvidenceLevel, NvmlReader, RaplReader, discover_rapl_domains
+from veritas.telemetry import EvidenceLevel, NvmlReader, RaplReader, SubprocessRaplReader, discover_rapl_domains
 from veritas.verifier import LeanConfig, verify_isolated
 
 
@@ -232,7 +232,12 @@ def run_preflight(
     if rapl_reader is not None:
         rapl = rapl_reader
     else:
-        rapl = RaplReader(discover_rapl_domains(rapl_base))
+        domains = discover_rapl_domains(rapl_base)
+        helper_cmd = telemetry_cfg.get("rapl_helper_cmd")
+        if helper_cmd:
+            rapl = SubprocessRaplReader(helper_cmd=list(helper_cmd), domains=domains)
+        else:
+            rapl = RaplReader(domains)
     rapl_ok, rapl_errors = rapl.is_readable()
     top_level_count = sum(1 for d in rapl.domains if not d.is_subdomain)
 

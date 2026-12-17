@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import threading
 import time
@@ -164,6 +166,80 @@ class RaplReader:
             except (OSError, ValueError):
                 self.error_count += 1
                 continue
+            prev = self._last_uj.get(dom.name)
+            self._last_uj[dom.name] = curr
+            if prev is None:
+                deltas[dom.name] = 0
+                continue
+            try:
+                delta, rolled = compute_rapl_delta_uj(prev, curr, dom.max_energy_range_uj)
+            except ValueError:
+                self.error_count += 1
+                continue
+            if rolled:
+                self.rollover_count += 1
+            deltas[dom.name] = delta
+        return deltas
+
+
+class SubprocessRaplReader(RaplReader):
+    """Reads RAPL counters via a narrowly scoped read-only helper command (e.g. sudo -n).
+
+    Keeps inference, TelemetrySession, and Lean verification unprivileged.
+    """
+
+    def __init__(
+        self,
+        helper_cmd: list[str],
+        domains: list[RaplDomain] | None = None,
+    ) -> None:
+        super().__init__(domains=domains)
+        self.helper_cmd = list(helper_cmd)
+
+    def _invoke_helper(self) -> dict[str, int] | None:
+        try:
+            proc = subprocess.run(
+                self.helper_cmd,
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return None
+        try:
+            data = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            return None
+        readings = data.get("readings_uj")
+        if not isinstance(readings, dict):
+            return None
+        return {str(k): int(v) for k, v in readings.items()}
+
+    def is_readable(self) -> tuple[bool, list[str]]:
+        if not self.domains:
+            return False, ["No RAPL domains discovered under /sys/class/powercap"]
+        readings = self._invoke_helper()
+        if readings is None:
+            return False, [f"Narrowly scoped RAPL helper failed: {shlex.join(self.helper_cmd)}"]
+        missing = [d.name for d in self.domains if d.name not in readings]
+        if missing:
+            return False, [f"RAPL helper missing domains: {', '.join(missing)}"]
+        return True, []
+
+    def sample_delta_uj(self) -> dict[str, int]:
+        readings = self._invoke_helper()
+        if readings is None:
+            self.error_count += len(self.domains) or 1
+            return {}
+        deltas: dict[str, int] = {}
+        for dom in self.domains:
+            if dom.name not in readings:
+                self.error_count += 1
+                continue
+            curr = readings[dom.name]
             prev = self._last_uj.get(dom.name)
             self._last_uj[dom.name] = curr
             if prev is None:

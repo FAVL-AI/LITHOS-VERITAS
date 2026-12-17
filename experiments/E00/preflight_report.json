@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-17T22:37:39.339011+00:00",
+  "timestamp_utc": "2026-12-17T23:06:36.911808+00:00",
   "hostname": "sandbox",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
   "os_pretty_name": "Ubuntu 22.04.5 LTS",
@@ -23,9 +23,9 @@
   "storage": {
     "path": "/home/favl/.gemini/antigravity/scratch/LITHOS-VERITAS",
     "total_gib": 915.32,
-    "used_gib": 802.94,
-    "free_gib": 65.81,
-    "used_pct": 87.7,
+    "used_gib": 795.74,
+    "free_gib": 73.01,
+    "used_pct": 86.9,
     "min_free_gib": 100.0,
     "recommended_free_gib": 150.0,
     "meets_minimum": false
@@ -61,7 +61,7 @@
   "notes": [
     "External AC meter not yet configured; primary energy claims gated on E2.",
     "RAPL powercap counters unavailable or permission-restricted; strict E1 requires both NVML and RAPL.",
-    "Storage free space 65.8 GiB is below minimum 100.0 GiB.",
+    "Storage free space 73.0 GiB is below minimum 100.0 GiB.",
     "Lean 4 binary not found on PATH."
   ]
 }

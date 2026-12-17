@@ -162,11 +162,37 @@ def collect_rapl_stream(
     }
 
 
+def read_rapl_once(base_path: Path = Path("/sys/class/powercap")) -> dict[str, object]:
+    """Read raw energy_uj values once for all discovered RAPL domains."""
+    domains = discover_rapl_domains(base_path)
+    readings: dict[str, int] = {}
+    errors: dict[str, str] = {}
+    for dom in domains:
+        try:
+            readings[dom.name] = int(dom.energy_path.read_text(encoding="utf-8").strip())
+        except (OSError, ValueError) as exc:
+            errors[dom.name] = str(exc)
+    return {
+        "monotonic_ns": time.monotonic_ns(),
+        "readings_uj": readings,
+        "errors": errors,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="LITHOS-VERITAS WP02 RAPL qualification")
     parser.add_argument("--base-path", type=Path, default=Path("/sys/class/powercap"))
     parser.add_argument("--output", type=Path, default=Path("experiments/E00/rapl_qualification.json"))
+    parser.add_argument(
+        "--read-once",
+        action="store_true",
+        help="Emit a single JSON snapshot of raw RAPL energy_uj counters to stdout.",
+    )
     args = parser.parse_args(argv)
+
+    if args.read_once:
+        print(json.dumps(read_rapl_once(args.base_path)))
+        return 0
 
     report = qualify_rapl(args.base_path)
     payload = json.dumps(asdict(report), indent=2)

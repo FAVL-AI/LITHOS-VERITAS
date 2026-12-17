@@ -10,6 +10,7 @@ telemetry:
   nvml_poll_interval_ms: 50
   rapl_poll_interval_ms: 50
   rapl_base_path: "/sys/class/powercap"
+  rapl_helper_cmd: null  # Set to ["sudo", "-n", "/usr/local/bin/veritas-rapl-read"] after installing helper
   external_meter:
     configured: false
     model: null

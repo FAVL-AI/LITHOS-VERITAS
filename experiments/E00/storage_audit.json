@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-17T22:37:52.055958+00:00",
+  "timestamp_utc": "2026-12-17T23:06:36.817252+00:00",
   "min_free_gib": 100.0,
   "recommended_free_gib": 150.0,
   "qualification_status": "BLOCKED",
@@ -10,9 +10,9 @@
       "exists": true,
       "device_id": 66306,
       "total_gib": 915.32,
-      "used_gib": 802.94,
-      "free_gib": 65.81,
-      "used_pct": 87.7,
+      "used_gib": 795.74,
+      "free_gib": 73.01,
+      "used_pct": 86.9,
       "meets_minimum_100_gib": false,
       "meets_recommended_150_gib": false
     },
@@ -22,9 +22,9 @@
       "exists": true,
       "device_id": 66306,
       "total_gib": 915.32,
-      "used_gib": 802.94,
-      "free_gib": 65.81,
-      "used_pct": 87.7,
+      "used_gib": 795.74,
+      "free_gib": 73.01,
+      "used_pct": 86.9,
       "meets_minimum_100_gib": false,
       "meets_recommended_150_gib": false
     },
@@ -32,7 +32,7 @@
       "role": "lean_elan_home",
       "path": "/home/favl/.elan",
       "exists": false,
-      "device_id": 1048670,
+      "device_id": 1048692,
       "total_gib": 15.51,
       "used_gib": 0.0,
       "free_gib": 15.51,
@@ -46,9 +46,9 @@
       "exists": true,
       "device_id": 66306,
       "total_gib": 915.32,
-      "used_gib": 802.94,
-      "free_gib": 65.81,
-      "used_pct": 87.7,
+      "used_gib": 795.74,
+      "free_gib": 73.01,
+      "used_pct": 86.9,
       "meets_minimum_100_gib": false,
       "meets_recommended_150_gib": false
     },
@@ -58,24 +58,14 @@
       "exists": true,
       "device_id": 66306,
       "total_gib": 915.32,
-      "used_gib": 802.94,
-      "free_gib": 65.81,
-      "used_pct": 87.7,
+      "used_gib": 795.74,
+      "free_gib": 73.01,
+      "used_pct": 86.9,
       "meets_minimum_100_gib": false,
       "meets_recommended_150_gib": false
     }
   ],
   "cache_directories": [
-    {
-      "path": "/home/favl/.cache/uv",
-      "size_bytes": 32695191421,
-      "size_gib": 30.45
-    },
-    {
-      "path": "/home/favl/.cache/pip",
-      "size_bytes": 4190595412,
-      "size_gib": 3.903
-    },
     {
       "path": "/home/favl/.cache/finmesh-mutations",
       "size_bytes": 1981117222,
@@ -165,6 +155,16 @@
       "path": "/home/favl/.cache/node",
       "size_bytes": 54098256,
       "size_gib": 0.05
+    },
+    {
+      "path": "/home/favl/.cache/.fr-6cttiE",
+      "size_bytes": 47912960,
+      "size_gib": 0.045
+    },
+    {
+      "path": "/home/favl/.cache/go-build",
+      "size_bytes": 41235607,
+      "size_gib": 0.038
     }
   ],
   "notes": [
