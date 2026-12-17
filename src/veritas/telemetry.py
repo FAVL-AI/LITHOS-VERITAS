@@ -46,6 +46,20 @@ class RaplDomain:
     max_range_path: Path | None = None
     max_energy_range_uj: int | None = None
     is_subdomain: bool = False
+    domain_label: str = ""
+
+    @property
+    def is_cpu_package(self) -> bool:
+        """True only for top-level CPU package domains (never nested subdomains or psys)."""
+        if self.is_subdomain:
+            return False
+        label = self.domain_label.lower().strip()
+        if label in {"core", "uncore", "dram", "psys"}:
+            return False
+        if label.startswith("package"):
+            return True
+        # Fallback if sysfs name file was unreadable
+        return not self.is_subdomain
 
 
 def discover_rapl_domains(base_path: Path = Path("/sys/class/powercap")) -> list[RaplDomain]:
@@ -99,6 +113,7 @@ def discover_rapl_domains(base_path: Path = Path("/sys/class/powercap")) -> list
                 max_range_path=max_range_file if max_range_file.exists() else None,
                 max_energy_range_uj=max_range_uj,
                 is_subdomain=is_sub,
+                domain_label=domain_name,
             )
         )
     domains.sort(key=lambda d: d.name)
@@ -305,6 +320,8 @@ class TelemetrySummary:
     rapl_rollovers: int
     rapl_errors: int
     peak_gpu_memory_mib: int | None
+    peak_gpu_temperature_c: int | None = None
+    missing_gpu_samples: int = 0
     rapl_domains_j: dict[str, float] = field(default_factory=dict)
 
 
@@ -328,6 +345,7 @@ class TelemetrySession:
         self._start_ns = 0
         self._end_ns = 0
         self._gpu_snapshots: list[GpuSnapshot] = []
+        self._missing_gpu_samples = 0
         self._rapl_totals_uj: dict[str, int] = {}
         self._wall_start_j: float | None = None
         self._wall_end_j: float | None = None
@@ -342,6 +360,7 @@ class TelemetrySession:
     def start(self) -> None:
         self._stop_event.clear()
         self._gpu_snapshots.clear()
+        self._missing_gpu_samples = 0
         self._rapl_totals_uj.clear()
         self._start_ns = time.monotonic_ns()
         if self.wall_meter_fn is not None:
@@ -351,6 +370,8 @@ class TelemetrySession:
         snap = self.nvml_reader.read_snapshot()
         if snap is not None:
             self._gpu_snapshots.append(snap)
+        else:
+            self._missing_gpu_samples += 1
         self._thread = threading.Thread(target=self._poll_loop, daemon=True)
         self._thread.start()
 
@@ -365,6 +386,8 @@ class TelemetrySession:
         snap = self.nvml_reader.read_snapshot()
         if snap is not None:
             self._gpu_snapshots.append(snap)
+        else:
+            self._missing_gpu_samples += 1
 
     def stop(self) -> TelemetrySummary:
         self._stop_event.set()
@@ -380,8 +403,8 @@ class TelemetrySession:
         duration_s = max(1e-9, (self._end_ns - self._start_ns) / 1e9)
         gpu_energy_j, gpu_method, dup_gpu = self._compute_gpu_energy()
         rapl_j = {k: v / 1e6 for k, v in self._rapl_totals_uj.items()}
-        # Prevent nested-domain double counting: sum only top-level package domains
-        top_level_names = {d.name for d in self.rapl_reader.domains if not d.is_subdomain}
+        # Prevent nested-domain double counting: sum only validated top-level CPU package domains
+        top_level_names = {d.name for d in self.rapl_reader.domains if d.is_cpu_package}
         top_level_rapl = [v for k, v in rapl_j.items() if k in top_level_names]
         cpu_energy_j = sum(top_level_rapl) if top_level_rapl else None
 
@@ -409,6 +432,11 @@ class TelemetrySession:
         if mem_values:
             peak_mem = max(mem_values)
 
+        peak_temp = None
+        temp_values = [s.temperature_c for s in self._gpu_snapshots if s.temperature_c is not None]
+        if temp_values:
+            peak_temp = max(temp_values)
+
         sample_count = len(self._gpu_snapshots)
         effective_hz = sample_count / duration_s
 
@@ -426,6 +454,8 @@ class TelemetrySession:
             rapl_rollovers=self.rapl_reader.rollover_count,
             rapl_errors=self.rapl_reader.error_count,
             peak_gpu_memory_mib=peak_mem,
+            peak_gpu_temperature_c=peak_temp,
+            missing_gpu_samples=self._missing_gpu_samples,
             rapl_domains_j=rapl_j,
         )
 

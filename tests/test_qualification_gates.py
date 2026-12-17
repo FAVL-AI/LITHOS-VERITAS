@@ -176,3 +176,4 @@ def test_telemetry_session_nvml_only_is_e0() -> None:
     assert summary.gpu_energy_j is not None
     assert summary.cpu_energy_j is None
     assert summary.evidence_level == EvidenceLevel.E0
+

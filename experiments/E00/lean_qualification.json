@@ -1,0 +1,20 @@
+{
+  "timestamp_utc": "2026-12-17T22:37:39.264839+00:00",
+  "qualification_status": "BLOCKED",
+  "elan_path": null,
+  "lean_path": null,
+  "lake_path": null,
+  "elan_version": null,
+  "lean_version": null,
+  "lake_version": null,
+  "pinned_toolchain": "leanprover/lean4:v4.12.0",
+  "positive_smoke_test": "NOT_TESTED",
+  "negative_controls": {
+    "reject_invalid_proof": "NOT_TESTED",
+    "reject_sorry_axiom": "NOT_TESTED",
+    "reject_theorem_substitution": "NOT_TESTED"
+  },
+  "notes": [
+    "Elan/Lean 4 not installed on PATH or ~/.elan/bin."
+  ]
+}

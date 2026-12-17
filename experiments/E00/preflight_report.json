@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-17T22:08:17.771417+00:00",
+  "timestamp_utc": "2026-12-17T22:37:39.339011+00:00",
   "hostname": "sandbox",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
   "os_pretty_name": "Ubuntu 22.04.5 LTS",
@@ -23,8 +23,8 @@
   "storage": {
     "path": "/home/favl/.gemini/antigravity/scratch/LITHOS-VERITAS",
     "total_gib": 915.32,
-    "used_gib": 802.99,
-    "free_gib": 65.77,
+    "used_gib": 802.94,
+    "free_gib": 65.81,
     "used_pct": 87.7,
     "min_free_gib": 100.0,
     "recommended_free_gib": 150.0,

@@ -1,0 +1,174 @@
+{
+  "timestamp_utc": "2026-12-17T22:37:52.055958+00:00",
+  "min_free_gib": 100.0,
+  "recommended_free_gib": 150.0,
+  "qualification_status": "BLOCKED",
+  "filesystems": [
+    {
+      "role": "experiment_outputs",
+      "path": "experiments/E00",
+      "exists": true,
+      "device_id": 66306,
+      "total_gib": 915.32,
+      "used_gib": 802.94,
+      "free_gib": 65.81,
+      "used_pct": 87.7,
+      "meets_minimum_100_gib": false,
+      "meets_recommended_150_gib": false
+    },
+    {
+      "role": "lean_formal_project",
+      "path": "formal",
+      "exists": true,
+      "device_id": 66306,
+      "total_gib": 915.32,
+      "used_gib": 802.94,
+      "free_gib": 65.81,
+      "used_pct": 87.7,
+      "meets_minimum_100_gib": false,
+      "meets_recommended_150_gib": false
+    },
+    {
+      "role": "lean_elan_home",
+      "path": "/home/favl/.elan",
+      "exists": false,
+      "device_id": 1048670,
+      "total_gib": 15.51,
+      "used_gib": 0.0,
+      "free_gib": 15.51,
+      "used_pct": 0.0,
+      "meets_minimum_100_gib": false,
+      "meets_recommended_150_gib": false
+    },
+    {
+      "role": "hf_model_cache",
+      "path": "/home/favl/.cache/huggingface",
+      "exists": true,
+      "device_id": 66306,
+      "total_gib": 915.32,
+      "used_gib": 802.94,
+      "free_gib": 65.81,
+      "used_pct": 87.7,
+      "meets_minimum_100_gib": false,
+      "meets_recommended_150_gib": false
+    },
+    {
+      "role": "torch_cache",
+      "path": "/home/favl/.cache/torch",
+      "exists": true,
+      "device_id": 66306,
+      "total_gib": 915.32,
+      "used_gib": 802.94,
+      "free_gib": 65.81,
+      "used_pct": 87.7,
+      "meets_minimum_100_gib": false,
+      "meets_recommended_150_gib": false
+    }
+  ],
+  "cache_directories": [
+    {
+      "path": "/home/favl/.cache/uv",
+      "size_bytes": 32695191421,
+      "size_gib": 30.45
+    },
+    {
+      "path": "/home/favl/.cache/pip",
+      "size_bytes": 4190595412,
+      "size_gib": 3.903
+    },
+    {
+      "path": "/home/favl/.cache/finmesh-mutations",
+      "size_bytes": 1981117222,
+      "size_gib": 1.845
+    },
+    {
+      "path": "/home/favl/.cache/navfm-ci-repair-venvs",
+      "size_bytes": 1913842556,
+      "size_gib": 1.782
+    },
+    {
+      "path": "/home/favl/.cache/codex-runtimes",
+      "size_bytes": 1765195648,
+      "size_gib": 1.644
+    },
+    {
+      "path": "/home/favl/.cache/pnpm",
+      "size_bytes": 1331719798,
+      "size_gib": 1.24
+    },
+    {
+      "path": "/home/favl/.cache/google-chrome",
+      "size_bytes": 918858866,
+      "size_gib": 0.856
+    },
+    {
+      "path": "/home/favl/.cache/ms-playwright",
+      "size_bytes": 640130717,
+      "size_gib": 0.596
+    },
+    {
+      "path": "/home/favl/.cache/finmesh-design-gate",
+      "size_bytes": 532748599,
+      "size_gib": 0.496
+    },
+    {
+      "path": "/home/favl/.cache/finmesh-mut",
+      "size_bytes": 528078441,
+      "size_gib": 0.492
+    },
+    {
+      "path": "/home/favl/.cache/ov",
+      "size_bytes": 508631007,
+      "size_gib": 0.474
+    },
+    {
+      "path": "/home/favl/.cache/qa-review",
+      "size_bytes": 485824580,
+      "size_gib": 0.452
+    },
+    {
+      "path": "/home/favl/.cache/nvidia",
+      "size_bytes": 209080623,
+      "size_gib": 0.195
+    },
+    {
+      "path": "/home/favl/.cache/chroma",
+      "size_bytes": 174510889,
+      "size_gib": 0.163
+    },
+    {
+      "path": "/home/favl/.cache/ms-playwright-go",
+      "size_bytes": 132494746,
+      "size_gib": 0.123
+    },
+    {
+      "path": "/home/favl/.cache/huggingface",
+      "size_bytes": 126601388,
+      "size_gib": 0.118
+    },
+    {
+      "path": "/home/favl/.cache/electron",
+      "size_bytes": 117020701,
+      "size_gib": 0.109
+    },
+    {
+      "path": "/home/favl/.cache/tracker3",
+      "size_bytes": 83713148,
+      "size_gib": 0.078
+    },
+    {
+      "path": "/home/favl/.cache/prisma",
+      "size_bytes": 59469616,
+      "size_gib": 0.055
+    },
+    {
+      "path": "/home/favl/.cache/node",
+      "size_bytes": 54098256,
+      "size_gib": 0.05
+    }
+  ],
+  "notes": [
+    "Free space 15.51 GiB on lean_elan_home (/home/favl/.elan) is below minimum 100.0 GiB.",
+    "Read-only audit: no files were deleted or relocated."
+  ]
+}

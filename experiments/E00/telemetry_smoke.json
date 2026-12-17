@@ -1,0 +1,60 @@
+{
+  "timestamp_utc": "2026-12-17T22:37:57.180447+00:00",
+  "note": "E1 component telemetry only (not whole-system AC wall energy).",
+  "workloads": [
+    {
+      "workload": "idle",
+      "start_monotonic_ns": 2771456977509521,
+      "end_monotonic_ns": 2771458021694387,
+      "duration_s": 1.0441,
+      "evidence_level": "E0",
+      "cpu_energy_j": null,
+      "gpu_energy_j": 9.9532,
+      "gpu_energy_method": "trapezoidal_power_integration",
+      "peak_gpu_temperature_c": 34,
+      "peak_gpu_memory_mib": 936,
+      "sample_count": 16,
+      "effective_update_hz": 15.32,
+      "duplicate_gpu_samples": 6,
+      "missing_gpu_samples": 0,
+      "rapl_rollovers": 0,
+      "rapl_errors": 32
+    },
+    {
+      "workload": "cpu_dominant",
+      "start_monotonic_ns": 2771458023142311,
+      "end_monotonic_ns": 2771459085779590,
+      "duration_s": 1.0626,
+      "evidence_level": "E0",
+      "cpu_energy_j": null,
+      "gpu_energy_j": 10.3817,
+      "gpu_energy_method": "trapezoidal_power_integration",
+      "peak_gpu_temperature_c": 34,
+      "peak_gpu_memory_mib": 937,
+      "sample_count": 11,
+      "effective_update_hz": 10.35,
+      "duplicate_gpu_samples": 2,
+      "missing_gpu_samples": 0,
+      "rapl_rollovers": 0,
+      "rapl_errors": 22
+    },
+    {
+      "workload": "gpu_dominant",
+      "start_monotonic_ns": 2771459087485081,
+      "end_monotonic_ns": 2771462072443791,
+      "duration_s": 2.9849,
+      "evidence_level": "E0",
+      "cpu_energy_j": null,
+      "gpu_energy_j": 79.7901,
+      "gpu_energy_method": "trapezoidal_power_integration",
+      "peak_gpu_temperature_c": 36,
+      "peak_gpu_memory_mib": 1267,
+      "sample_count": 40,
+      "effective_update_hz": 13.4,
+      "duplicate_gpu_samples": 13,
+      "missing_gpu_samples": 0,
+      "rapl_rollovers": 0,
+      "rapl_errors": 80
+    }
+  ]
+}

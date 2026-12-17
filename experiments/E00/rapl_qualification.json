@@ -1,0 +1,33 @@
+{
+  "timestamp_utc": "2026-12-17T22:37:39.222576+00:00",
+  "base_path": "/sys/class/powercap",
+  "qualification_status": "BLOCKED",
+  "domains_found": 2,
+  "top_level_package_domains": 1,
+  "readable_domains": 0,
+  "domains": [
+    {
+      "name": "intel-rapl:0:0:core",
+      "domain_label": "core",
+      "energy_path": "/sys/class/powercap/intel-rapl:0:0/energy_uj",
+      "max_energy_range_uj": 262143328850,
+      "is_subdomain": true,
+      "is_cpu_package": false,
+      "readable": false,
+      "error": "[Errno 13] Permission denied: '/sys/class/powercap/intel-rapl:0:0/energy_uj'"
+    },
+    {
+      "name": "intel-rapl:0:package-0",
+      "domain_label": "package-0",
+      "energy_path": "/sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj",
+      "max_energy_range_uj": 262143328850,
+      "is_subdomain": false,
+      "is_cpu_package": true,
+      "readable": false,
+      "error": "[Errno 13] Permission denied: '/sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj'"
+    }
+  ],
+  "notes": [
+    "RAPL counters are permission-restricted for unprivileged user. Use a narrowly scoped privileged collector or udev/group read-only rule; never run inference or Lean verification as root."
+  ]
+}
