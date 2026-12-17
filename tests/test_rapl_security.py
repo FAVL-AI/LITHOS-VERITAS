@@ -120,3 +120,77 @@ def test_installer_prevalidates_sudoers_before_install(tmp_path: Path) -> None:
     )
     assert proc.returncode != 0
     assert "SHOULD_NOT_INSTALL" not in proc.stdout
+
+
+@pytest.mark.parametrize("fail_stage", ["install_bin", "install_sudoers", "visudo_full", "test_exec"])
+def test_installer_stage_failure_triggers_full_rollback(tmp_path: Path, fail_stage: str) -> None:
+    """Inject failure at each installation stage via a fake sudo on PATH and verify rollback."""
+    fake_bin = tmp_path / "fake_bin"
+    fake_bin.mkdir()
+    log_file = tmp_path / "sudo_calls.log"
+    state_dir = tmp_path / "state"
+    state_dir.mkdir()
+    # Pretend an existing reader and sudoers file exist prior to install
+    (state_dir / "existing_bin").write_text("old_bin", encoding="utf-8")
+    (state_dir / "existing_sudoers").write_text("old_sudoers", encoding="utf-8")
+
+    fake_sudo = fake_bin / "sudo"
+    fake_sudo.write_text(
+        f"""#!/usr/bin/env bash
+set -e
+echo "$*" >> "{log_file}"
+FAIL_STAGE="{fail_stage}"
+CMD="$*"
+if [[ "$CMD" == "visudo -cf "* ]]; then
+    exit 0
+fi
+if [[ "$CMD" == "test -f /etc/sudoers.d/veritas-rapl" || "$CMD" == "test -f /usr/local/bin/veritas-rapl-read" ]]; then
+    exit 0
+fi
+if [[ "$CMD" == "cp -p "* ]]; then
+    exit 0
+fi
+if [[ "$FAIL_STAGE" == "install_bin" && "$CMD" == *"0755"* && "$CMD" == *"/veritas-rapl-read /usr/local/bin/veritas-rapl-read"* ]]; then
+    exit 1
+fi
+if [[ "$FAIL_STAGE" == "install_sudoers" && "$CMD" == *"0440"* && "$CMD" == *"/etc/sudoers.d/veritas-rapl"* && "$CMD" != *"/tmp/"* ]]; then
+    exit 1
+fi
+if [[ "$FAIL_STAGE" == "install_sudoers" && "$CMD" == "install -o root -g root -m 0440 /tmp/"*" /etc/sudoers.d/veritas-rapl" ]]; then
+    exit 1
+fi
+if [[ "$FAIL_STAGE" == "visudo_full" && "$CMD" == "visudo -c" ]]; then
+    # Only fail the first visudo -c (during install), allow rollback visudo -c to succeed
+    if [[ ! -f "{state_dir}/visudo_failed_once" ]]; then
+        touch "{state_dir}/visudo_failed_once"
+        exit 1
+    fi
+    exit 0
+fi
+if [[ "$FAIL_STAGE" == "test_exec" && "$CMD" == "-n /usr/local/bin/veritas-rapl-read" ]]; then
+    exit 1
+fi
+exit 0
+""",
+        encoding="utf-8",
+    )
+    fake_sudo.chmod(0o755)
+
+    env = {"PATH": f"{fake_bin}:/usr/bin:/bin", "HOME": str(tmp_path)}
+    proc = subprocess.run(
+        ["bash", str(INSTALLER_PATH)],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode != 0
+    assert "Installed /usr/local/bin/veritas-rapl-read" not in proc.stdout
+    assert "rolling back" in proc.stderr.lower()
+
+    calls = log_file.read_text(encoding="utf-8").splitlines()
+    # Rollback must restore both sudoers and reader binary, and re-run visudo -c
+    assert any("install -o root -g root -m 0440" in c and "/etc/sudoers.d/veritas-rapl" in c for c in calls)
+    assert any("install -o root -g root -m 0755" in c and "/usr/local/bin/veritas-rapl-read" in c for c in calls)
+    assert calls[-1] == "visudo -c"
+

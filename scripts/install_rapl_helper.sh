@@ -38,10 +38,14 @@ validate_operator "${OPERATOR_USER}"
 
 TMP_SUDOERS="$(mktemp)"
 BACKUP_SUDOERS=""
+BACKUP_BIN=""
 cleanup() {
     rm -f "${TMP_SUDOERS}"
     if [[ -n "${BACKUP_SUDOERS}" ]]; then
         rm -f "${BACKUP_SUDOERS}"
+    fi
+    if [[ -n "${BACKUP_BIN}" ]]; then
+        rm -f "${BACKUP_BIN}"
     fi
 }
 trap cleanup EXIT
@@ -57,20 +61,30 @@ if sudo test -f "${SUDOERS_FILE}"; then
     sudo cp -p "${SUDOERS_FILE}" "${BACKUP_SUDOERS}"
 fi
 
+if sudo test -f "${TARGET_BIN}"; then
+    BACKUP_BIN="$(mktemp)"
+    sudo cp -p "${TARGET_BIN}" "${BACKUP_BIN}"
+fi
+
 rollback() {
-    echo "Installation failed; rolling back sudoers configuration..." >&2
+    echo "Installation failed; rolling back sudoers and reader configuration..." >&2
     if [[ -n "${BACKUP_SUDOERS}" && -f "${BACKUP_SUDOERS}" ]]; then
         sudo install -o root -g root -m 0440 "${BACKUP_SUDOERS}" "${SUDOERS_FILE}" || true
     else
         sudo rm -f "${SUDOERS_FILE}" || true
     fi
-    sudo rm -f "${TARGET_BIN}" || true
+    if [[ -n "${BACKUP_BIN}" && -f "${BACKUP_BIN}" ]]; then
+        sudo install -o root -g root -m 0755 "${BACKUP_BIN}" "${TARGET_BIN}" || true
+    else
+        sudo rm -f "${TARGET_BIN}" || true
+    fi
+    sudo visudo -c || true
 }
 
 if ! {
-    sudo install -o root -g root -m 0755 "${SCRIPT_DIR}/veritas-rapl-read" "${TARGET_BIN}"
-    sudo install -o root -g root -m 0440 "${TMP_SUDOERS}" "${SUDOERS_FILE}"
-    sudo visudo -c
+    sudo install -o root -g root -m 0755 "${SCRIPT_DIR}/veritas-rapl-read" "${TARGET_BIN}" &&
+    sudo install -o root -g root -m 0440 "${TMP_SUDOERS}" "${SUDOERS_FILE}" &&
+    sudo visudo -c &&
     sudo -n "${TARGET_BIN}" >/dev/null
 }; then
     rollback
