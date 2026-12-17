@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/python3 -I
 """Narrowly scoped read-only RAPL counter reader for LITHOS-VERITAS.
 
 Install to /usr/local/bin/veritas-rapl-read (owned by root:root, mode 0755).
