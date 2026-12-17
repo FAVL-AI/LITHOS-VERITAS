@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lithos-veritas"
+version = "0.1.0"
+description = "LITHOS-VERITAS: Physical energy-aware neural-symbolic formal reasoning research framework"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+telemetry = [
+    "nvidia-ml-py>=12.0",
+]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+veritas-preflight = "veritas.preflight:main"
+veritas-pilot = "veritas.pilot:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

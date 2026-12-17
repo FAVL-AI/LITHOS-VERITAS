@@ -1,0 +1,67 @@
+{
+  "timestamp_utc": "2026-12-17T22:08:17.771417+00:00",
+  "hostname": "sandbox",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "os_pretty_name": "Ubuntu 22.04.5 LTS",
+  "python_version": "3.10.12",
+  "cpu_model": "Intel(R) Core(TM) i7-14700K",
+  "cpu_logical_cores": 28,
+  "motherboard_vendor": "ASUSTeK COMPUTER INC.",
+  "motherboard_name": "PRIME Z790-P WIFI",
+  "bios_version": "1825",
+  "gpu_available": true,
+  "gpu_name": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_vram_total_mib": 16376,
+  "rapl_domains_found": 2,
+  "rapl_top_level_domains": 1,
+  "rapl_readable": false,
+  "rapl_errors": [
+    "/sys/class/powercap/intel-rapl:0:0/energy_uj: [Errno 13] Permission denied: '/sys/class/powercap/intel-rapl:0:0/energy_uj'",
+    "/sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj: [Errno 13] Permission denied: '/sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj'"
+  ],
+  "external_meter_configured": false,
+  "storage": {
+    "path": "/home/favl/.gemini/antigravity/scratch/LITHOS-VERITAS",
+    "total_gib": 915.32,
+    "used_gib": 802.99,
+    "free_gib": 65.77,
+    "used_pct": 87.7,
+    "min_free_gib": 100.0,
+    "recommended_free_gib": 150.0,
+    "meets_minimum": false
+  },
+  "cooling": {
+    "usb_cooler_detected": true,
+    "usb_cooler_name": "1e71:300c NZXT NZXT Kraken Elite",
+    "liquidctl_available": false,
+    "liquidctl_version": null,
+    "liquidctl_status": null
+  },
+  "lean_available": false,
+  "lean_version": null,
+  "lake_available": false,
+  "lake_version": null,
+  "elan_available": false,
+  "lean_smoke_test_passed": null,
+  "evidence_level": "E0",
+  "gates": {
+    "hardware_identification": "PASS",
+    "gpu_discovery": "PASS",
+    "nvml_telemetry": "PASS",
+    "rapl_domain_discovery": "PASS",
+    "rapl_energy_readings": "BLOCKED",
+    "storage_capacity": "BLOCKED",
+    "lean_installation": "BLOCKED",
+    "lean_verification_smoke_test": "NOT_TESTED",
+    "cooling_telemetry": "OPTIONAL",
+    "psu_identification": "OPTIONAL",
+    "external_power_instrumentation": "BLOCKED",
+    "e00_experimental_readiness": "BLOCKED"
+  },
+  "notes": [
+    "External AC meter not yet configured; primary energy claims gated on E2.",
+    "RAPL powercap counters unavailable or permission-restricted; strict E1 requires both NVML and RAPL.",
+    "Storage free space 65.8 GiB is below minimum 100.0 GiB.",
+    "Lean 4 binary not found on PATH."
+  ]
+}

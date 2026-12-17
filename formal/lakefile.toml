@@ -1,0 +1,7 @@
+name = "lithos_veritas_formal"
+version = "0.1.0"
+defaultTargets = ["VeritasFormal"]
+
+[[lean_lib]]
+name = "VeritasFormal"
+

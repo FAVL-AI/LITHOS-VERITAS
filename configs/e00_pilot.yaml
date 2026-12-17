@@ -1,0 +1,33 @@
+# E00 — 50-Problem Feasibility Pilot Configuration
+experiment_id: "E00"
+evidence_level: "E1"
+hardware_config: "configs/hardware.yaml"
+
+pilot:
+  num_problems: 50
+  seed: 42
+  per_problem_timeout_s: 60
+  output_dir: "experiments/E00"
+  benchmark_manifest: null  # Set path to frozen 50-problem Lean statement manifest
+
+inference:
+  allow_cpu_offload: false
+  measure_load_unload_energy: true
+  candidate_models:
+    - id: "track_a_4b_int4"
+      precision: "INT4"
+      track: "A"
+      max_vram_gib: 14.0
+    - id: "track_a_7b_int4"
+      precision: "INT4"
+      track: "A"
+      max_vram_gib: 14.0
+
+verification:
+  require_fresh_acceptance: true
+  require_axiom_audit: true
+  forbidden_axioms:
+    - "sorryAx"
+    - "Lean.ofReduceBool"
+    - "Lean.trustCompiler"
+

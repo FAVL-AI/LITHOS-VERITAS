@@ -1,0 +1,29 @@
+# Hardware configuration for primary workstation (RTX 4080 SUPER)
+workstation:
+  name: "ubuntu-rtx4080-super"
+  gpu_expected_name: "RTX 4080 SUPER"
+  vram_capacity_gib: 16.0
+  allow_cpu_offload: false
+
+telemetry:
+  evidence_level: "E1"  # E0=Functional, E1=NVML+RAPL, E2=External AC + NVML+RAPL
+  nvml_poll_interval_ms: 50
+  rapl_poll_interval_ms: 50
+  rapl_base_path: "/sys/class/powercap"
+  external_meter:
+    configured: false
+    model: null
+    port: null
+    sample_rate_hz: null
+
+storage:
+  check_path: "."
+  min_free_gib: 100.0
+  recommended_free_gib: 150.0
+
+lean:
+  formal_dir: "formal"
+  search_backend: "lean_repl"  # Candidate: lean_repl | pantograph | kimina
+  acceptance_timeout_s: 60
+  heartbeat_limit: 200000
+
