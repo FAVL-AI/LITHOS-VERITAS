@@ -2,51 +2,99 @@
 """Narrowly scoped read-only RAPL counter reader for LITHOS-VERITAS.
 
 Install to /usr/local/bin/veritas-rapl-read (owned by root:root, mode 0755).
-Reads only /sys/class/powercap/intel-rapl*/energy_uj and prints JSON to stdout.
+Enumerates only explicitly permitted Intel RAPL domains under /sys/class/powercap,
+validates resolved paths against the kernel powercap hierarchy, and exits non-zero
+if no valid CPU package counter is obtained.
 """
 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
+import re
+import sys
 import time
 
 BASE = Path("/sys/class/powercap")
+ALLOWED_RESOLVED_ROOT = Path("/sys/devices/virtual/powercap/intel-rapl")
+DOMAIN_RE = re.compile(r"^intel-rapl:\d+(?::\d+)?$")
+
+
+def read_approved_rapl(
+    base_path: Path = BASE,
+    allowed_root: Path = ALLOWED_RESOLVED_ROOT,
+) -> tuple[dict[str, int], bool]:
+    """Read approved Intel RAPL domains, returning (readings_uj, has_valid_package)."""
+    readings: dict[str, int] = {}
+    seen_resolved: set[Path] = set()
+    has_package = False
+
+    if not base_path.exists():
+        return readings, False
+
+    try:
+        resolved_root = allowed_root.resolve(strict=False)
+    except OSError:
+        return readings, False
+
+    for entry in sorted(base_path.iterdir(), key=lambda p: p.name):
+        if not DOMAIN_RE.fullmatch(entry.name):
+            continue
+        try:
+            resolved_dir = entry.resolve(strict=True)
+        except OSError:
+            continue
+        if not resolved_dir.is_dir() or not resolved_dir.is_relative_to(resolved_root):
+            continue
+        if resolved_dir in seen_resolved:
+            continue
+        seen_resolved.add(resolved_dir)
+
+        energy_file = resolved_dir / "energy_uj"
+        name_file = resolved_dir / "name"
+        try:
+            if energy_file.is_symlink() or not energy_file.is_file():
+                continue
+            raw_val = energy_file.read_text(encoding="utf-8").strip()
+            val = int(raw_val)
+            if val < 0:
+                continue
+        except (OSError, ValueError):
+            continue
+
+        label = entry.name
+        try:
+            if name_file.exists() and not name_file.is_symlink() and name_file.is_file():
+                parsed_label = name_file.read_text(encoding="utf-8").strip()
+                if parsed_label:
+                    label = parsed_label
+        except OSError:
+            pass
+
+        if entry.name.count(":") == 1 and label.lower().startswith("package"):
+            has_package = True
+
+        readings[f"{entry.name}:{label}"] = val
+
+    return readings, has_package
 
 
 def main() -> int:
-    readings: dict[str, int] = {}
-    seen: set[Path] = set()
-    if BASE.exists():
-        for root, dirs, files in os.walk(BASE, followlinks=True):
-            dpath = Path(root)
-            resolved = dpath.resolve()
-            if resolved in seen:
-                dirs[:] = []
-                continue
-            seen.add(resolved)
-            dirs[:] = [
-                d
-                for d in dirs
-                if d not in {"subsystem", "device", "driver", "power"}
-                and (dpath / d).resolve() not in seen
-            ]
-            if "energy_uj" not in files:
-                continue
-            name_file = dpath / "name"
-            label = dpath.name
-            try:
-                if name_file.exists():
-                    label = name_file.read_text(encoding="utf-8").strip() or dpath.name
-            except OSError:
-                pass
-            val = int((dpath / "energy_uj").read_text(encoding="utf-8").strip())
-            readings[f"{dpath.name}:{label}"] = val
+    readings, has_package = read_approved_rapl()
+    if not readings or not has_package:
+        print(
+            json.dumps(
+                {
+                    "monotonic_ns": time.monotonic_ns(),
+                    "readings_uj": readings,
+                    "error": "No valid CPU package RAPL counter available.",
+                }
+            )
+        )
+        return 1
     print(json.dumps({"monotonic_ns": time.monotonic_ns(), "readings_uj": readings}))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
-
+    sys.exit(main())
