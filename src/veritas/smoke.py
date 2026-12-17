@@ -29,6 +29,7 @@ class SmokeWorkloadResult:
     gpu_energy_method: str
     peak_gpu_temperature_c: int | None
     peak_gpu_memory_mib: int | None
+    mean_gpu_utilization_pct: float | None
     sample_count: int
     effective_update_hz: float
     duplicate_gpu_samples: int
@@ -134,6 +135,11 @@ def run_smoke_suite(
                     gpu_energy_method=summary.gpu_energy_method,
                     peak_gpu_temperature_c=summary.peak_gpu_temperature_c,
                     peak_gpu_memory_mib=summary.peak_gpu_memory_mib,
+                    mean_gpu_utilization_pct=(
+                        round(summary.mean_gpu_utilization_pct, 2)
+                        if summary.mean_gpu_utilization_pct is not None
+                        else None
+                    ),
                     sample_count=summary.sample_count,
                     effective_update_hz=round(summary.effective_update_hz, 2),
                     duplicate_gpu_samples=summary.duplicate_gpu_samples,

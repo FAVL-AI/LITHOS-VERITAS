@@ -13,3 +13,4 @@ sudo visudo -cf "${SUDOERS_FILE}"
 
 echo "Installed ${TARGET_BIN} and verified ${SUDOERS_FILE}. Testing unprivileged invocation:"
 sudo -n "${TARGET_BIN}"
+

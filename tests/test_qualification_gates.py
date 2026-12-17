@@ -177,3 +177,35 @@ def test_telemetry_session_nvml_only_is_e0() -> None:
     assert summary.cpu_energy_j is None
     assert summary.evidence_level == EvidenceLevel.E0
 
+
+def test_e1_instrumentation_passes_independently_of_storage_block(tmp_path: Path) -> None:
+    snap = GpuSnapshot(time.monotonic_ns(), "RTX 4080 SUPER", 10_000, 1_000, 1000, 16376, 35, 5)
+    nvml = _StubNvml(snap)
+    pkg = tmp_path / "intel-rapl:0"
+    pkg.mkdir()
+    (pkg / "energy_uj").write_text("260597430891\n", encoding="utf-8")
+    (pkg / "name").write_text("package-0\n", encoding="utf-8")
+    (pkg / "max_energy_range_uj").write_text("262143328850\n", encoding="utf-8")
+    rapl = RaplReader(domains=discover_rapl_domains(tmp_path))
+
+    report = run_preflight(
+        nvml_reader=nvml,
+        rapl_reader=rapl,
+        storage_info=_low_storage(),
+        cooling_info=_stub_cooling(),
+        lean_available_override=False,
+    )
+    assert report.evidence_level == EvidenceLevel.E1.value
+    assert report.gates["e1_instrumentation_readiness"] == GateStatus.PASS.value
+    assert report.gates["storage_capacity"] == GateStatus.BLOCKED.value
+    assert report.gates["e00_experimental_readiness"] == GateStatus.BLOCKED.value
+
+
+def test_observed_rapl_max_range_rollover() -> None:
+    from veritas.telemetry import compute_rapl_delta_uj
+
+    max_range = 262_143_328_850
+    delta, rolled = compute_rapl_delta_uj(max_range - 100_000, 50_000, max_range)
+    assert rolled is True
+    assert delta == 150_000
+

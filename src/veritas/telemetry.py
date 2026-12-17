@@ -267,6 +267,7 @@ class GpuSnapshot:
     memory_used_mib: int | None
     memory_total_mib: int | None
     temperature_c: int | None
+    utilization_pct: int | None = None
 
 
 class NvmlReader:
@@ -321,6 +322,10 @@ class NvmlReader:
                 temp_c = int(nvml.nvmlDeviceGetTemperature(handle, nvml.NVML_TEMPERATURE_GPU))
             except Exception:
                 temp_c = None
+            try:
+                util_pct = int(nvml.nvmlDeviceGetUtilizationRates(handle).gpu)
+            except Exception:
+                util_pct = None
             return GpuSnapshot(
                 timestamp_ns=now_ns,
                 name=str(name),
@@ -329,6 +334,7 @@ class NvmlReader:
                 memory_used_mib=mem_used_mib,
                 memory_total_mib=mem_total_mib,
                 temperature_c=temp_c,
+                utilization_pct=util_pct,
             )
 
         return self._read_nvidia_smi(now_ns)
@@ -339,7 +345,7 @@ class NvmlReader:
                 [
                     "nvidia-smi",
                     f"--id={self.device_index}",
-                    "--query-gpu=name,power.draw,memory.used,memory.total,temperature.gpu",
+                    "--query-gpu=name,power.draw,memory.used,memory.total,temperature.gpu,utilization.gpu",
                     "--format=csv,noheader,nounits",
                 ],
                 capture_output=True,
@@ -368,6 +374,10 @@ class NvmlReader:
             temp_c = int(float(parts[4]))
         except ValueError:
             temp_c = None
+        try:
+            util_pct = int(float(parts[5])) if len(parts) > 5 else None
+        except ValueError:
+            util_pct = None
         return GpuSnapshot(
             timestamp_ns=now_ns,
             name=parts[0],
@@ -376,6 +386,7 @@ class NvmlReader:
             memory_used_mib=mem_used,
             memory_total_mib=mem_total,
             temperature_c=temp_c,
+            utilization_pct=util_pct,
         )
 
 
@@ -397,6 +408,7 @@ class TelemetrySummary:
     rapl_errors: int
     peak_gpu_memory_mib: int | None
     peak_gpu_temperature_c: int | None = None
+    mean_gpu_utilization_pct: float | None = None
     missing_gpu_samples: int = 0
     rapl_domains_j: dict[str, float] = field(default_factory=dict)
 
@@ -513,6 +525,11 @@ class TelemetrySession:
         if temp_values:
             peak_temp = max(temp_values)
 
+        mean_util = None
+        util_values = [s.utilization_pct for s in self._gpu_snapshots if s.utilization_pct is not None]
+        if util_values:
+            mean_util = sum(util_values) / len(util_values)
+
         sample_count = len(self._gpu_snapshots)
         effective_hz = sample_count / duration_s
 
@@ -531,6 +548,7 @@ class TelemetrySession:
             rapl_errors=self.rapl_reader.error_count,
             peak_gpu_memory_mib=peak_mem,
             peak_gpu_temperature_c=peak_temp,
+            mean_gpu_utilization_pct=mean_util,
             missing_gpu_samples=self._missing_gpu_samples,
             rapl_domains_j=rapl_j,
         )

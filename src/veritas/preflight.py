@@ -296,9 +296,14 @@ def run_preflight(
         ),
     }
 
-    p0_ready = (
+    e1_ready = (
         gates["nvml_telemetry"] == GateStatus.PASS.value
         and gates["rapl_energy_readings"] == GateStatus.PASS.value
+    )
+    gates["e1_instrumentation_readiness"] = GateStatus.PASS.value if e1_ready else GateStatus.BLOCKED.value
+
+    p0_ready = (
+        e1_ready
         and gates["storage_capacity"] == GateStatus.PASS.value
         and gates["lean_installation"] == GateStatus.PASS.value
         and gates["lean_verification_smoke_test"] == GateStatus.PASS.value

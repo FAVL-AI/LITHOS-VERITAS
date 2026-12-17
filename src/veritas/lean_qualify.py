@@ -25,6 +25,7 @@ class LeanQualificationReport:
     lean_version: str | None
     lake_version: str | None
     pinned_toolchain: str | None
+    provisional_until_mathlib_check: bool
     positive_smoke_test: str  # PASS | FAIL | NOT_TESTED
     negative_controls: dict[str, str] = field(default_factory=dict)
     notes: list[str] = field(default_factory=list)
@@ -72,11 +73,14 @@ def qualify_lean(formal_dir: Path = Path("formal")) -> LeanQualificationReport:
             lean_version=None,
             lake_version=_version_line(lake_path),
             pinned_toolchain=pinned,
+            provisional_until_mathlib_check=True,
             positive_smoke_test="NOT_TESTED",
             negative_controls={
                 "reject_invalid_proof": "NOT_TESTED",
                 "reject_sorry_axiom": "NOT_TESTED",
                 "reject_theorem_substitution": "NOT_TESTED",
+                "reject_unauthorised_axioms": "NOT_TESTED",
+                "enforce_execution_timeout": "NOT_TESTED",
             },
             notes=["Elan/Lean 4 not installed on PATH or ~/.elan/bin."],
         )
@@ -106,11 +110,27 @@ def qualify_lean(formal_dir: Path = Path("formal")) -> LeanQualificationReport:
         proof_body="trivial",
         config=cfg,
     )
+    # Unauthorised axiom check: custom axiom declared inside proof body
+    neg_axiom = verify_isolated(
+        theorem_name="unauth_ax",
+        frozen_statement="theorem unauth_ax : 1 = 2",
+        proof_body="exact False.elim (by exact (sorry : False))",
+        config=cfg,
+    )
+    # Tight heartbeat/timeout check
+    neg_timeout = verify_isolated(
+        theorem_name="timeout_thm",
+        frozen_statement="theorem timeout_thm : (2 ^ 25 : Nat) = 33554432",
+        proof_body="decide",
+        config=LeanConfig(formal_dir=formal_dir, acceptance_timeout_s=1, heartbeat_limit=5),
+    )
 
     neg_map = {
         "reject_invalid_proof": "PASS" if not neg_invalid.accepted else "FAIL",
         "reject_sorry_axiom": "PASS" if not neg_sorry.accepted else "FAIL",
         "reject_theorem_substitution": "PASS" if not neg_ident.accepted else "FAIL",
+        "reject_unauthorised_axioms": "PASS" if not neg_axiom.accepted else "FAIL",
+        "enforce_execution_timeout": "PASS" if not neg_timeout.accepted else "FAIL",
     }
     pos_status = "PASS" if pos.accepted else "FAIL"
     all_ok = pos_status == "PASS" and all(v == "PASS" for v in neg_map.values())
@@ -125,9 +145,14 @@ def qualify_lean(formal_dir: Path = Path("formal")) -> LeanQualificationReport:
         lean_version=_version_line(lean_path),
         lake_version=_version_line(lake_path),
         pinned_toolchain=pinned,
+        provisional_until_mathlib_check=True,
         positive_smoke_test=pos_status,
         negative_controls=neg_map,
-        notes=[] if all_ok else ["One or more Lean verification checks failed."],
+        notes=(
+            ["Lean 4.12.0 retained as provisional until benchmark and Mathlib compatibility are verified."]
+            if all_ok
+            else ["One or more Lean verification checks failed."]
+        ),
     )
 
 
