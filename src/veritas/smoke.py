@@ -209,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
         config_path=args.config,
     )
     print(json.dumps([asdict(r) for r in results], indent=2))
+    expected_runs = reps * 3
+    if len(results) != expected_runs:
+        return 1
     return 0
 
 

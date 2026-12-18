@@ -216,6 +216,7 @@ def run_preflight(
     rapl_base = Path(telemetry_cfg.get("rapl_base_path", "/sys/class/powercap"))
     ext_meter_cfg = telemetry_cfg.get("external_meter", {})
     ext_configured = bool(ext_meter_cfg.get("configured", False))
+    ext_calibrated = bool(ext_configured and ext_meter_cfg.get("calibrated", False))
 
     storage_cfg = cfg.get("storage", {})
     storage = storage_info or check_storage(
@@ -268,8 +269,9 @@ def run_preflight(
         )
         smoke_passed = smoke_res.accepted
 
-    # Strict E1 requires BOTH GPU (NVML) and CPU (RAPL) energy telemetry
-    if ext_configured and gpu_available and rapl_ok:
+    # Strict E1 requires BOTH GPU (NVML) and CPU (RAPL) energy telemetry.
+    # Strict E2 requires calibrated external AC meter evidence, not configuration alone.
+    if ext_calibrated and gpu_available and rapl_ok:
         level = EvidenceLevel.E2.value
     elif gpu_available and rapl_ok:
         level = EvidenceLevel.E1.value
@@ -292,7 +294,7 @@ def run_preflight(
         "cooling_telemetry": GateStatus.PASS.value if cooling.liquidctl_status else GateStatus.OPTIONAL.value,
         "psu_identification": GateStatus.OPTIONAL.value,
         "external_power_instrumentation": (
-            GateStatus.PASS.value if ext_configured else GateStatus.BLOCKED.value
+            GateStatus.PASS.value if ext_calibrated else GateStatus.BLOCKED.value
         ),
     }
 

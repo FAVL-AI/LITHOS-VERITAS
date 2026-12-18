@@ -160,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="LITHOS-VERITAS WP03 Lean qualification")
     parser.add_argument("--formal-dir", type=Path, default=Path("formal"))
     parser.add_argument("--output", type=Path, default=Path("experiments/E00/lean_qualification.json"))
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero unless qualification_status is PASS.")
     args = parser.parse_args(argv)
 
     report = qualify_lean(args.formal_dir)
@@ -167,6 +168,10 @@ def main(argv: list[str] | None = None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(payload + "\n", encoding="utf-8")
     print(payload)
+    if report.qualification_status == "FAIL":
+        return 1
+    if args.strict and report.qualification_status != "PASS":
+        return 1
     return 0
 
 

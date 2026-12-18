@@ -13,6 +13,7 @@ telemetry:
   rapl_helper_cmd: null  # Set to ["sudo", "-n", "/usr/local/bin/veritas-rapl-read"] after installing helper
   external_meter:
     configured: false
+    calibrated: false
     model: null
     port: null
     sample_rate_hz: null
